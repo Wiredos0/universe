@@ -1,6 +1,7 @@
+
 {
   "name": "ayesha-little-universe",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "A private romantic photo and memories website for Ayesha",
   "main": "server.js",
@@ -11,7 +12,10 @@
     "node": ">=20"
   },
   "dependencies": {
+    "cloudinary": "^2.7.0",
     "express": "^4.21.2",
-    "express-session": "^1.18.1"
+    "express-rate-limit": "^7.5.1",
+    "express-session": "^1.18.1",
+    "multer": "^2.0.2"
   }
 }
