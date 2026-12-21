@@ -597,3 +597,91 @@ footer button {
   .admin-actions { flex-direction: column; }
   footer { justify-content: center; text-align: center; }
 }
+
+/* =========================================
+   AYESHA'S LITTLE UNIVERSE
+   DREAMY FALLING ROSE PETALS
+========================================= */
+
+#memories.active-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 15% 15%,
+      rgba(255, 220, 231, 0.24),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 85% 75%,
+      rgba(245, 221, 207, 0.22),
+      transparent 50%
+    );
+}
+
+/* Keep gallery content above decoration */
+#memories.active-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Falling petals */
+#memories.active-page::before {
+  content: "";
+  position: absolute;
+  inset: -300px 0 -300px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.62;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='320' viewBox='0 0 240 320'%3E%3Cg fill='%23e9a8ba'%3E%3Cpath opacity='.7' d='M35 25 C12 5 14 -5 35 2 C56 10 57 27 35 25Z'/%3E%3Cpath opacity='.48' d='M155 90 C132 67 137 53 158 67 C178 81 177 98 155 90Z'/%3E%3Cpath opacity='.6' d='M85 180 C62 158 68 145 89 158 C108 171 106 187 85 180Z'/%3E%3Cpath opacity='.5' d='M205 250 C181 230 186 214 207 228 C227 242 226 259 205 250Z'/%3E%3Cpath opacity='.55' d='M28 285 C8 266 12 252 31 264 C49 277 48 292 28 285Z'/%3E%3C/g%3E%3Cg fill='%23f4c8d3'%3E%3Cpath opacity='.7' d='M110 45 C98 27 103 18 116 29 C129 40 124 51 110 45Z'/%3E%3Cpath opacity='.55' d='M190 160 C177 142 182 133 195 144 C208 155 203 166 190 160Z'/%3E%3C/g%3E%3C/svg%3E");
+
+  background-repeat: repeat;
+  animation: ayesha-petals-fall 26s linear infinite;
+}
+
+/* A second, softer layer */
+#memories.active-page::after {
+  content: "";
+  position: absolute;
+  inset: -320px 0 -320px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.34;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='310' height='360' viewBox='0 0 310 360'%3E%3Cg fill='%23f2b9c8'%3E%3Cpath opacity='.8' d='M65 50 C40 25 48 12 69 30 C89 47 86 64 65 50Z'/%3E%3Cpath opacity='.6' d='M245 125 C224 101 232 88 251 106 C269 124 266 139 245 125Z'/%3E%3Cpath opacity='.7' d='M120 240 C98 218 105 205 125 221 C145 238 141 253 120 240Z'/%3E%3C/g%3E%3Cg fill='%23fff0f3'%3E%3Ccircle cx='170' cy='65' r='2'/%3E%3Ccircle cx='45' cy='180' r='2'/%3E%3Ccircle cx='280' cy='285' r='2'/%3E%3Ccircle cx='185' cy='320' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
+
+  background-repeat: repeat;
+  animation: ayesha-petals-drift 38s linear infinite;
+}
+
+/* Gentle falling movement */
+@keyframes ayesha-petals-fall {
+  from {
+    background-position: 0 -320px;
+  }
+
+  to {
+    background-position: 90px 320px;
+  }
+}
+
+/* Slower dreamy movement */
+@keyframes ayesha-petals-drift {
+  from {
+    background-position: 80px -360px;
+  }
+
+  to {
+    background-position: -70px 360px;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  #memories.active-page::before,
+  #memories.active-page::after {
+    animation: none;
+  }
+}
