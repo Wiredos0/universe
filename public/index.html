@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -11,7 +12,9 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
   <main id="loginScreen" class="login-screen">
     <div class="login-card">
       <div class="tiny-star">✧ &nbsp; a little place made with love &nbsp; ✧</div>
@@ -21,7 +24,10 @@
       <p class="login-copy">Some memories are too precious for the whole world.<br>This little universe is just for us.</p>
       <form id="loginForm">
         <label for="password">Enter the secret password</label>
-        <div class="password-wrap"><input id="password" type="password" placeholder="Your secret key" autocomplete="current-password" required><button class="reveal" type="button" id="togglePassword" aria-label="Show password">◉</button></div>
+        <div class="password-wrap">
+          <input id="password" type="password" placeholder="Your secret key" autocomplete="current-password" required>
+          <button class="reveal" type="button" id="togglePassword" aria-label="Show password">◉</button>
+        </div>
         <button class="primary" type="submit">Open our universe <span>↗</span></button>
         <p id="loginError" class="error" aria-live="polite"></p>
       </form>
@@ -48,39 +54,131 @@
         <h2>In every universe,<br><em>I'd find you.</em></h2>
         <p class="hero-sub">A tiny collection of moments, feelings, and all the reasons<br class="desktop"> my heart keeps choosing you.</p>
         <button class="outline-btn" data-go="memories">Wander through our memories <span>↓</span></button>
-        <div class="orbit orbit-a">♡</div><div class="orbit orbit-b">✧</div><div class="orbit orbit-c">✦</div>
+        <div class="orbit orbit-a">♡</div>
+        <div class="orbit orbit-b">✧</div>
+        <div class="orbit orbit-c">✦</div>
       </div>
       <div class="home-note"><span>01 / OUR LITTLE WORLD</span><p>Not every beautiful thing needs an audience.<br>Some things are beautiful because they're ours.</p></div>
     </section>
 
     <section id="memories" class="page">
-      <div class="section-head"><p class="eyebrow">THE MOMENTS I KEEP</p><h2>Our <em>memories</em></h2><p>Every picture holds a feeling I never want to lose.</p></div>
-      <div id="photoGrid" class="photo-grid"><div class="empty-gallery"><span>♡</span><h3>Our story starts here</h3><p>Add your favourite photos to the <b>private-photos</b> folder in the project, then redeploy.</p></div></div>
+      <div class="section-head">
+        <p class="eyebrow">THE MOMENTS I KEEP</p>
+        <h2>Our <em>memories</em></h2>
+        <p>Every picture holds a feeling I never want to lose.</p>
+      </div>
+
+      <div id="photoGrid" class="photo-grid">
+        <div class="empty-gallery">
+          <span>♡</span>
+          <h3>Our story starts here</h3>
+          <p>Your favourite moments will live here.</p>
+        </div>
+      </div>
+
       <p class="privacy-note">✧ These photographs are delivered only after the secret password is accepted.</p>
     </section>
 
     <section id="garden" class="page">
-      <div class="section-head"><p class="eyebrow">A GARDEN THAT BLOOMS FOR YOU</p><h2>Little things, <em>like you</em></h2><p>May your days always find a reason to blossom.</p></div>
-      <div class="garden-scene"><div class="moon"></div><div class="garden-heart">♡</div><div class="flower-row"><span>✿</span><span>❀</span><span>✿</span><span>❀</span><span>✿</span><span>❀</span><span>✿</span></div><div class="garden-message">If I could give you one thing,<br>I'd give you the ability to see yourself<br>through my eyes.</div></div>
+      <div class="section-head">
+        <p class="eyebrow">A GARDEN THAT BLOOMS FOR YOU</p>
+        <h2>Little things, <em>like you</em></h2>
+        <p>May your days always find a reason to blossom.</p>
+      </div>
+      <div class="garden-scene">
+        <div class="moon"></div>
+        <div class="garden-heart">♡</div>
+        <div class="flower-row"><span>✿</span><span>❀</span><span>✿</span><span>❀</span><span>✿</span><span>❀</span><span>✿</span></div>
+        <div class="garden-message">If I could give you one thing,<br>I'd give you the ability to see yourself<br>through my eyes.</div>
+      </div>
     </section>
 
     <section id="letters" class="page">
-      <div class="section-head"><p class="eyebrow">WORDS FROM MY HEART</p><h2>Letters to <em>Ayesha</em></h2><p>Tap a letter. It's yours to keep.</p></div>
+      <div class="section-head">
+        <p class="eyebrow">WORDS FROM MY HEART</p>
+        <h2>Letters to <em>Ayesha</em></h2>
+        <p>Tap a letter. It's yours to keep.</p>
+      </div>
       <div class="letter-stack">
         <button class="letter-card" data-letter="one"><span class="letter-no">LETTER 01</span><span class="letter-title">To the girl who feels like home</span><span class="letter-open">Open letter ↗</span></button>
         <button class="letter-card" data-letter="two"><span class="letter-no">LETTER 02</span><span class="letter-title">A promise, in quiet words</span><span class="letter-open">Open letter ↗</span></button>
         <button class="letter-card" data-letter="three"><span class="letter-no">LETTER 03</span><span class="letter-title">On ordinary days, too</span><span class="letter-open">Open letter ↗</span></button>
       </div>
-      <div id="letterModal" class="modal hidden"><div class="modal-card"><button id="closeLetter" class="close" aria-label="Close">×</button><p class="eyebrow">A NOTE FROM SAHADAT</p><h3 id="letterTitle"></h3><p id="letterBody" class="letter-body"></p><div class="signature">Always choosing you,<br><em>Sahadat ♡</em></div></div></div>
+      <div id="letterModal" class="modal hidden">
+        <div class="modal-card">
+          <button id="closeLetter" class="close" aria-label="Close">×</button>
+          <p class="eyebrow">A NOTE FROM SAHADAT</p>
+          <h3 id="letterTitle"></h3>
+          <p id="letterBody" class="letter-body"></p>
+          <div class="signature">Always choosing you,<br><em>Sahadat ♡</em></div>
+        </div>
+      </div>
     </section>
 
     <section id="forever" class="page">
-      <div class="forever-wrap"><p class="eyebrow">A DATE THAT MEANS THE WORLD</p><div class="date-number">15 <span>·</span> 08</div><h2>Where our little<br><em>forever began.</em></h2><p class="forever-copy">No grand promise can predict every tomorrow.<br>But I can promise to keep choosing you,<br>with patience, honesty, and a heart that's here.</p><div class="forever-stars">✦ &nbsp; ♡ &nbsp; ✧ &nbsp; ♡ &nbsp; ✦</div><p class="forever-sign">— Sahadat</p></div>
+      <div class="forever-wrap">
+        <p class="eyebrow">A DATE THAT MEANS THE WORLD</p>
+        <div class="date-number">15 <span>·</span> 08</div>
+        <h2>Where our little<br><em>forever began.</em></h2>
+        <p class="forever-copy">No grand promise can predict every tomorrow.<br>But I can promise to keep choosing you,<br>with patience, honesty, and a heart that's here.</p>
+        <div class="forever-stars">✦ &nbsp; ♡ &nbsp; ✧ &nbsp; ♡ &nbsp; ✦</div>
+        <p class="forever-sign">— Sahadat</p>
+      </div>
     </section>
 
-    <footer><span>MADE WITH ALL MY HEART</span><span>FOR AYESHA ♡</span><button id="logout">Lock our universe ↗</button></footer>
+    <!-- PRIVATE ADMIN PANEL -->
+    <section id="admin" class="page">
+      <div class="section-head">
+        <p class="eyebrow">ONLY FOR THE OWNER</p>
+        <h2>Universe <em>Control</em></h2>
+        <p>Manage the memories you want to keep forever.</p>
+      </div>
+
+      <div class="admin-panel">
+        <div id="adminLoginBox">
+          <h3>Admin access</h3>
+          <p>Unlock your private photo manager.</p>
+          <form id="adminLoginForm">
+            <input id="adminPassword" type="password" placeholder="Admin password" autocomplete="current-password" required>
+            <button class="primary" type="submit">Unlock Admin ↗</button>
+            <p id="adminLoginError" class="error" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div id="adminDashboard" class="hidden">
+          <h3>Manage memories ♡</h3>
+          <p>Upload up to 10 photos at once. JPG, PNG, WEBP or GIF. Maximum 10 MB each.</p>
+          <form id="uploadForm">
+            <label for="photoFiles">Choose your photographs</label>
+            <input id="photoFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>
+            <button class="primary" type="submit">Upload memories ↑</button>
+            <p id="uploadStatus" aria-live="polite"></p>
+          </form>
+
+          <div class="admin-actions">
+            <button id="refreshPhotos" class="outline-btn" type="button">Refresh gallery ↻</button>
+            <button id="adminLogout" class="outline-btn" type="button">Lock Admin</button>
+          </div>
+
+          <h3 class="admin-gallery-title">Your uploaded photos</h3>
+          <div id="adminPhotoGrid" class="photo-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>MADE WITH ALL MY HEART</span>
+      <span>FOR AYESHA ♡</span>
+      <button id="adminOpen" type="button">Admin</button>
+      <button id="logout" type="button">Lock our universe ↗</button>
+    </footer>
   </div>
-  <div id="lightbox" class="lightbox hidden"><button id="closeLightbox" aria-label="Close">×</button><img id="lightboxImage" alt="A memory of Ayesha"></div>
+
+  <div id="lightbox" class="lightbox hidden">
+    <button id="closeLightbox" aria-label="Close">×</button>
+    <img id="lightboxImage" alt="A memory of Ayesha">
+  </div>
+
   <script src="/app.js"></script>
 </body>
 </html>
