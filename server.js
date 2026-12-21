@@ -29,30 +29,71 @@ cloudinary.config({ secure: true });
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 
+// SECURITY HEADERS
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "same-origin");
   res.setHeader("X-Frame-Options", "DENY");
+
+  if (req.path === "/" || req.path.endsWith(".html")) {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.setHeader("Pragma", "no-cache");
+  }
+
   next();
 });
 
 app.use(express.json({ limit: "20kb" }));
 
+// SESSION
 app.use(session({
   name: "ayesha_universe_session",
   secret: SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
+  proxy: true,
   cookie: {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 1000 * 60 * 60 * 12
+    secure: process.env.NODE_ENV === "production"
   }
 }));
 
-app.use(express.static(path.join(__dirname, "public")));
+// FRESH PAGE LOAD LOCK
+app.post("/api/lock", (req, res) => {
+  const origin = req.get("origin");
 
+  if (!origin || new URL(origin).host !== req.get("host")) {
+    return res.status(403).json({
+      error: "Invalid request origin."
+    });
+  }
+
+  req.session.destroy(err => {
+    if (err) {
+      return res.status(500).json({
+        error: "Could not lock the website."
+      });
+    }
+
+    res.clearCookie("ayesha_universe_session", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production"
+    });
+
+    res.set("Cache-Control", "no-store");
+    res.json({ ok: true });
+  });
+});
+
+// STATIC WEBSITE
+app.use(express.static(path.join(__dirname, "public"), {
+  etag: false,
+  maxAge: 0
+}));
+
+// RATE LIMITERS
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
@@ -67,8 +108,11 @@ const adminLimiter = rateLimit({
   legacyHeaders: false
 });
 
+// AUTHENTICATION
 function requireAuth(req, res, next) {
-  if (req.session?.authenticated) return next();
+  if (req.session?.authenticated) {
+    return next();
+  }
 
   return res.status(401).json({
     error: "Please unlock the universe first."
@@ -88,50 +132,56 @@ function requireAdmin(req, res, next) {
   });
 }
 
+// SAME ORIGIN PROTECTION
 function sameOrigin(req, res, next) {
   const origin = req.get("origin");
 
-  if (origin) {
-    try {
-      if (new URL(origin).host !== req.get("host")) {
-        return res.status(403).json({
-          error: "Invalid request origin."
-        });
-      }
-    } catch {
+  if (!origin) {
+    return res.status(403).json({
+      error: "Request origin is missing."
+    });
+  }
+
+  try {
+    if (new URL(origin).host !== req.get("host")) {
       return res.status(403).json({
         error: "Invalid request origin."
       });
     }
+  } catch {
+    return res.status(403).json({
+      error: "Invalid request origin."
+    });
   }
 
   next();
 }
 
+// IMAGE SIGNATURE VALIDATION
 function isAllowedImage(buffer) {
   if (!buffer || buffer.length < 12) return false;
 
-  const isJPEG =
+  const jpeg =
     buffer[0] === 0xff &&
     buffer[1] === 0xd8 &&
     buffer[2] === 0xff;
 
-  const isPNG =
-    buffer.subarray(0, 8).equals(
-      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
-    );
+  const png = buffer.subarray(0, 8).equals(
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+  );
 
-  const isGIF =
+  const gif =
     buffer.toString("ascii", 0, 6) === "GIF87a" ||
     buffer.toString("ascii", 0, 6) === "GIF89a";
 
-  const isWEBP =
+  const webp =
     buffer.toString("ascii", 0, 4) === "RIFF" &&
     buffer.toString("ascii", 8, 12) === "WEBP";
 
-  return isJPEG || isPNG || isGIF || isWEBP;
+  return jpeg || png || gif || webp;
 }
 
+// UPLOAD CONFIGURATION
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -155,46 +205,59 @@ const upload = multer({
 });
 
 // WEBSITE LOGIN
-app.post("/api/login", sameOrigin, loginLimiter, (req, res) => {
-  const password = String(req.body?.password || "");
+app.post(
+  "/api/login",
+  sameOrigin,
+  loginLimiter,
+  (req, res) => {
+    const password = String(req.body?.password || "");
 
-  if (password.length > 200) {
-    return res.status(400).json({
-      error: "Invalid password."
-    });
-  }
-
-  if (password !== SITE_PASSWORD) {
-    return res.status(401).json({
-      error: "That password isn't right. Try again, love."
-    });
-  }
-
-  req.session.regenerate(err => {
-    if (err) {
-      return res.status(500).json({
-        error: "Login could not be completed."
+    if (password.length > 200) {
+      return res.status(400).json({
+        error: "Invalid password."
       });
     }
 
-    req.session.authenticated = true;
+    if (password !== SITE_PASSWORD) {
+      return res.status(401).json({
+        error: "That password isn't right. Try again, love."
+      });
+    }
 
-    req.session.save(saveError => {
-      if (saveError) {
+    req.session.regenerate(err => {
+      if (err) {
         return res.status(500).json({
           error: "Login could not be completed."
         });
       }
 
-      res.json({ ok: true });
-    });
-  });
-});
+      req.session.authenticated = true;
 
-// LOGOUT
+      req.session.save(saveError => {
+        if (saveError) {
+          return res.status(500).json({
+            error: "Login could not be completed."
+          });
+        }
+
+        res.set("Cache-Control", "no-store");
+        res.json({ ok: true });
+      });
+    });
+  }
+);
+
+// WEBSITE LOGOUT
 app.post("/api/logout", sameOrigin, (req, res) => {
-  req.session.destroy(() => {
+  req.session.destroy(err => {
+    if (err) {
+      return res.status(500).json({
+        error: "Logout failed."
+      });
+    }
+
     res.clearCookie("ayesha_universe_session");
+
     res.json({ ok: true });
   });
 });
@@ -292,7 +355,7 @@ app.get("/api/photos", requireAuth, async (req, res) => {
   }
 });
 
-// PROTECTED PRIVATE PHOTO DELIVERY
+// PRIVATE PHOTO DELIVERY
 app.get("/api/photo/:id(*)", requireAuth, async (req, res) => {
   const publicId = req.params.id;
 
@@ -320,7 +383,9 @@ app.get("/api/photo/:id(*)", requireAuth, async (req, res) => {
     }
 
     res.set({
-      "Content-Type": upstream.headers.get("content-type") || "application/octet-stream",
+      "Content-Type":
+        upstream.headers.get("content-type") ||
+        "application/octet-stream",
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff"
     });
@@ -450,6 +515,8 @@ app.delete(
 
 // WEBSITE ROUTE
 app.get("*", (req, res) => {
+  res.set("Cache-Control", "no-store, no-cache, must-revalidate");
+
   res.sendFile(
     path.join(__dirname, "public", "index.html")
   );
@@ -464,6 +531,7 @@ app.use((err, req, res, next) => {
   });
 });
 
+// START SERVER
 app.listen(PORT, () => {
   console.log(`Ayesha's Little Universe listening on ${PORT}`);
 });
