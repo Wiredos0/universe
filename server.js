@@ -1,4 +1,3 @@
-
 const express = require("express");
 const session = require("express-session");
 const path = require("path");
@@ -6,6 +5,7 @@ const crypto = require("crypto");
 const multer = require("multer");
 const cloudinary = require("cloudinary").v2;
 const rateLimit = require("express-rate-limit");
+const { Readable } = require("node:stream");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -14,7 +14,12 @@ const SITE_PASSWORD = process.env.SITE_PASSWORD;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const SESSION_SECRET = process.env.SESSION_SECRET;
 
-if (!SITE_PASSWORD || !ADMIN_PASSWORD || !SESSION_SECRET || !process.env.CLOUDINARY_URL) {
+if (
+  !SITE_PASSWORD ||
+  !ADMIN_PASSWORD ||
+  !SESSION_SECRET ||
+  !process.env.CLOUDINARY_URL
+) {
   console.error("Missing required environment variables.");
   process.exit(1);
 }
@@ -64,14 +69,67 @@ const adminLimiter = rateLimit({
 
 function requireAuth(req, res, next) {
   if (req.session?.authenticated) return next();
-  return res.status(401).json({ error: "Please unlock the universe first." });
+
+  return res.status(401).json({
+    error: "Please unlock the universe first."
+  });
 }
 
 function requireAdmin(req, res, next) {
-  if (req.session?.authenticated && req.session?.adminAuthenticated) {
+  if (
+    req.session?.authenticated &&
+    req.session?.adminAuthenticated
+  ) {
     return next();
   }
-  return res.status(401).json({ error: "Admin access is required." });
+
+  return res.status(401).json({
+    error: "Admin access is required."
+  });
+}
+
+function sameOrigin(req, res, next) {
+  const origin = req.get("origin");
+
+  if (origin) {
+    try {
+      if (new URL(origin).host !== req.get("host")) {
+        return res.status(403).json({
+          error: "Invalid request origin."
+        });
+      }
+    } catch {
+      return res.status(403).json({
+        error: "Invalid request origin."
+      });
+    }
+  }
+
+  next();
+}
+
+function isAllowedImage(buffer) {
+  if (!buffer || buffer.length < 12) return false;
+
+  const isJPEG =
+    buffer[0] === 0xff &&
+    buffer[1] === 0xd8 &&
+    buffer[2] === 0xff;
+
+  const isPNG =
+    buffer.subarray(0, 8).equals(
+      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+    );
+
+  const isGIF =
+    buffer.toString("ascii", 0, 6) === "GIF87a" ||
+    buffer.toString("ascii", 0, 6) === "GIF89a";
+
+  const isWEBP =
+    buffer.toString("ascii", 0, 4) === "RIFF" &&
+    buffer.toString("ascii", 8, 12) === "WEBP";
+
+  return isJPEG || isPNG || isGIF || isWEBP;
 }
 
 const upload = multer({
@@ -88,17 +146,22 @@ const upload = multer({
       "image/gif"
     ]);
 
-    if (allowed.has(file.mimetype)) return cb(null, true);
+    if (allowed.has(file.mimetype)) {
+      return cb(null, true);
+    }
+
     cb(new Error("Only JPG, PNG, WEBP, and GIF images are allowed."));
   }
 });
 
 // WEBSITE LOGIN
-app.post("/api/login", loginLimiter, (req, res) => {
+app.post("/api/login", sameOrigin, loginLimiter, (req, res) => {
   const password = String(req.body?.password || "");
 
   if (password.length > 200) {
-    return res.status(400).json({ error: "Invalid password." });
+    return res.status(400).json({
+      error: "Invalid password."
+    });
   }
 
   if (password !== SITE_PASSWORD) {
@@ -107,17 +170,39 @@ app.post("/api/login", loginLimiter, (req, res) => {
     });
   }
 
-  req.session.authenticated = true;
-  res.json({ ok: true });
+  req.session.regenerate(err => {
+    if (err) {
+      return res.status(500).json({
+        error: "Login could not be completed."
+      });
+    }
+
+    req.session.authenticated = true;
+
+    req.session.save(saveError => {
+      if (saveError) {
+        return res.status(500).json({
+          error: "Login could not be completed."
+        });
+      }
+
+      res.json({ ok: true });
+    });
+  });
 });
 
 // LOGOUT
-app.post("/api/logout", (req, res) => {
-  req.session.destroy(() => res.json({ ok: true }));
+app.post("/api/logout", sameOrigin, (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie("ayesha_universe_session");
+    res.json({ ok: true });
+  });
 });
 
 // SESSION STATUS
 app.get("/api/session", (req, res) => {
+  res.set("Cache-Control", "no-store");
+
   res.json({
     authenticated: !!req.session?.authenticated,
     isAdmin: !!req.session?.adminAuthenticated
@@ -125,37 +210,56 @@ app.get("/api/session", (req, res) => {
 });
 
 // ADMIN LOGIN
-app.post("/api/admin/login", requireAuth, adminLimiter, (req, res) => {
-  const password = String(req.body?.password || "");
+app.post(
+  "/api/admin/login",
+  sameOrigin,
+  requireAuth,
+  adminLimiter,
+  (req, res) => {
+    const password = String(req.body?.password || "");
 
-  if (password.length > 200 || password !== ADMIN_PASSWORD) {
-    return res.status(401).json({
-      error: "Admin password is incorrect."
+    if (
+      password.length > 200 ||
+      password !== ADMIN_PASSWORD
+    ) {
+      return res.status(401).json({
+        error: "Admin password is incorrect."
+      });
+    }
+
+    req.session.adminAuthenticated = true;
+
+    req.session.save(err => {
+      if (err) {
+        return res.status(500).json({
+          error: "Admin login could not be completed."
+        });
+      }
+
+      res.json({ ok: true });
     });
   }
-
-  req.session.adminAuthenticated = true;
-  res.json({ ok: true });
-});
+);
 
 // ADMIN LOGOUT
-app.post("/api/admin/logout", requireAuth, (req, res) => {
-  req.session.adminAuthenticated = false;
-  res.json({ ok: true });
-});
+app.post(
+  "/api/admin/logout",
+  sameOrigin,
+  requireAuth,
+  (req, res) => {
+    req.session.adminAuthenticated = false;
 
-// TEMPORARY PRIVATE PHOTO URL
-function makeTemporaryUrl(asset) {
-  return cloudinary.utils.private_download_url(
-    asset.public_id,
-    asset.format,
-    {
-      resource_type: "image",
-      type: "authenticated",
-      expires_at: Math.floor(Date.now() / 1000) + 120
-    }
-  );
-}
+    req.session.save(err => {
+      if (err) {
+        return res.status(500).json({
+          error: "Could not log out of admin."
+        });
+      }
+
+      res.json({ ok: true });
+    });
+  }
+);
 
 // GET PRIVATE PHOTOS
 app.get("/api/photos", requireAuth, async (req, res) => {
@@ -168,32 +272,83 @@ app.get("/api/photos", requireAuth, async (req, res) => {
     });
 
     const photos = (result.resources || [])
-      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .sort((a, b) =>
+        a.created_at.localeCompare(b.created_at)
+      )
       .map(asset => ({
         id: asset.public_id,
-        url: makeTemporaryUrl(asset)
+        url: `/api/photo/${encodeURIComponent(asset.public_id)}`
       }));
 
-    res.set("Cache-Control", "no-store");
+    res.set("Cache-Control", "private, no-store");
     res.json(photos);
 
   } catch (err) {
     console.error("Cloudinary photo listing failed:", err.message);
+
     res.status(503).json({
       error: "Photos are temporarily unavailable."
     });
   }
 });
 
+// PROTECTED PRIVATE PHOTO DELIVERY
+app.get("/api/photo/:id(*)", requireAuth, async (req, res) => {
+  const publicId = req.params.id;
+
+  if (
+    !publicId ||
+    !publicId.startsWith("ayesha-universe/") ||
+    publicId.length > 250 ||
+    publicId.includes("..")
+  ) {
+    return res.status(400).end();
+  }
+
+  try {
+    const signedUrl = cloudinary.url(publicId, {
+      secure: true,
+      resource_type: "image",
+      type: "authenticated",
+      sign_url: true
+    });
+
+    const upstream = await fetch(signedUrl);
+
+    if (!upstream.ok || !upstream.body) {
+      return res.status(404).end();
+    }
+
+    res.set({
+      "Content-Type": upstream.headers.get("content-type") || "application/octet-stream",
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff"
+    });
+
+    Readable.fromWeb(upstream.body).pipe(res);
+
+  } catch (err) {
+    console.error("Private photo delivery failed:", err.message);
+
+    if (!res.headersSent) {
+      res.status(502).end();
+    }
+  }
+});
+
 // ADMIN PHOTO UPLOAD
 app.post(
   "/api/admin/upload",
+  sameOrigin,
   requireAdmin,
   (req, res, next) => {
     upload.array("photos", 10)(req, res, err => {
       if (err) {
-        return res.status(400).json({ error: err.message });
+        return res.status(400).json({
+          error: err.message
+        });
       }
+
       next();
     });
   },
@@ -204,24 +359,32 @@ app.post(
       });
     }
 
+    if (req.files.some(file => !isAllowedImage(file.buffer))) {
+      return res.status(400).json({
+        error: "One or more files are not valid images."
+      });
+    }
+
     try {
       const uploaded = await Promise.all(
-        req.files.map(file => new Promise((resolve, reject) => {
-          const stream = cloudinary.uploader.upload_stream(
-            {
-              resource_type: "image",
-              type: "authenticated",
-              public_id: `ayesha-universe/${crypto.randomUUID()}`,
-              overwrite: false
-            },
-            (err, result) => {
-              if (err) reject(err);
-              else resolve(result);
-            }
-          );
+        req.files.map(file =>
+          new Promise((resolve, reject) => {
+            const stream = cloudinary.uploader.upload_stream(
+              {
+                resource_type: "image",
+                type: "authenticated",
+                public_id: `ayesha-universe/${crypto.randomUUID()}`,
+                overwrite: false
+              },
+              (err, result) => {
+                if (err) reject(err);
+                else resolve(result);
+              }
+            );
 
-          stream.end(file.buffer);
-        }))
+            stream.end(file.buffer);
+          })
+        )
       );
 
       res.json({
@@ -231,6 +394,7 @@ app.post(
 
     } catch (err) {
       console.error("Cloudinary upload failed:", err.message);
+
       res.status(502).json({
         error: "Upload failed. Please try again."
       });
@@ -239,46 +403,62 @@ app.post(
 );
 
 // ADMIN PHOTO DELETE
-app.delete("/api/admin/photos", requireAdmin, async (req, res) => {
-  const publicId = String(req.body?.id || "");
+app.delete(
+  "/api/admin/photos",
+  sameOrigin,
+  requireAdmin,
+  async (req, res) => {
+    const publicId = String(req.body?.id || "");
 
-  if (!publicId.startsWith("ayesha-universe/") || publicId.length > 250) {
-    return res.status(400).json({
-      error: "Invalid photo reference."
-    });
-  }
-
-  try {
-    const result = await cloudinary.uploader.destroy(publicId, {
-      resource_type: "image",
-      type: "authenticated",
-      invalidate: true
-    });
-
-    if (result.result !== "ok" && result.result !== "not found") {
-      return res.status(502).json({
-        error: "Could not delete this photo."
+    if (
+      !publicId.startsWith("ayesha-universe/") ||
+      publicId.length > 250 ||
+      publicId.includes("..")
+    ) {
+      return res.status(400).json({
+        error: "Invalid photo reference."
       });
     }
 
-    res.json({ ok: true });
+    try {
+      const result = await cloudinary.uploader.destroy(publicId, {
+        resource_type: "image",
+        type: "authenticated",
+        invalidate: true
+      });
 
-  } catch (err) {
-    console.error("Cloudinary delete failed:", err.message);
-    res.status(502).json({
-      error: "Could not delete this photo."
-    });
+      if (
+        result.result !== "ok" &&
+        result.result !== "not found"
+      ) {
+        return res.status(502).json({
+          error: "Could not delete this photo."
+        });
+      }
+
+      res.json({ ok: true });
+
+    } catch (err) {
+      console.error("Cloudinary delete failed:", err.message);
+
+      res.status(502).json({
+        error: "Could not delete this photo."
+      });
+    }
   }
-});
+);
 
 // WEBSITE ROUTE
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  res.sendFile(
+    path.join(__dirname, "public", "index.html")
+  );
 });
 
 // ERROR HANDLER
 app.use((err, req, res, next) => {
   console.error("Request error:", err.message);
+
   res.status(400).json({
     error: "The request could not be completed."
   });
