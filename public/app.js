@@ -1,102 +1,387 @@
-const loginScreen = document.getElementById("loginScreen");
-const app = document.getElementById("app");
-const loginForm = document.getElementById("loginForm");
-const loginError = document.getElementById("loginError");
-const passwordInput = document.getElementById("password");
 
-async function checkSession() {
-  try {
-    const r = await fetch("/api/session");
-    const data = await r.json();
-    if (data.authenticated) showApp();
-  } catch (_) {}
-}
-function showApp() {
-  loginScreen.classList.add("hidden");
-  app.classList.remove("hidden");
-  loadPhotos();
-}
-loginForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  loginError.textContent = "";
-  const button = loginForm.querySelector("button[type=submit]");
-  button.disabled = true;
-  button.textContent = "Opening...";
-  try {
-    const r = await fetch("/api/login", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({password:passwordInput.value}) });
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.error || "Unable to unlock.");
-    passwordInput.value = "";
-    showApp();
-  } catch (err) {
-    loginError.textContent = err.message;
-  } finally {
-    button.disabled = false;
-    button.innerHTML = 'Open our universe <span>↗</span>';
-  }
-});
-document.getElementById("togglePassword").addEventListener("click", () => {
-  passwordInput.type = passwordInput.type === "password" ? "text" : "password";
-});
-document.getElementById("menuToggle").addEventListener("click", () => document.getElementById("nav").classList.toggle("open"));
+const $ = (id) => document.getElementById(id);
 
-function goPage(id) {
-  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active-page", p.id === id));
-  document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.page === id));
-  document.getElementById("nav").classList.remove("open");
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => goPage(b.dataset.page)));
-document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => goPage(b.dataset.go)));
-
-async function loadPhotos() {
-  const grid = document.getElementById("photoGrid");
-  try {
-    const r = await fetch("/api/photos");
-    if (!r.ok) throw new Error("Photos are currently unavailable.");
-    const photos = await r.json();
-    if (!photos.length) return;
-    grid.innerHTML = "";
-    photos.forEach((photo, i) => {
-      const card = document.createElement("button");
-      card.className = "photo-card";
-      card.style.setProperty("--tilt", `${(i % 2 ? 1 : -1) * (i % 3 + 1)}deg`);
-      const img = document.createElement("img");
-      img.src = photo.url;
-      img.alt = "A memory of Ayesha";
-      const caption = document.createElement("p");
-      caption.textContent = `A little memory ${String(i+1).padStart(2,"0")} ♡`;
-      card.append(img, caption);
-      card.addEventListener("click", () => {
-        document.getElementById("lightboxImage").src = photo.url;
-        document.getElementById("lightbox").classList.remove("hidden");
-      });
-      grid.append(card);
-    });
-  } catch (_) {
-    grid.innerHTML = '<div class="empty-gallery"><span>♡</span><h3>Our memories are waiting</h3><p>Add photo files to the private-photos folder and redeploy the project.</p></div>';
-  }
-}
+const pages = ["home", "memories", "garden", "letters", "forever", "admin"];
 
 const letters = {
-  one: ["To the girl who feels like home", "Ayesha,\n\nSomehow, in the middle of an ordinary day, you became my favourite thought. You make the little things feel softer and the hard days feel less lonely. I don't need every moment to be perfect. I just hope we keep finding our way back to each other, with kindness and honesty.\n\nYou are not just someone I love. You are someone I want to keep learning, understanding, and choosing."],
-  two: ["A promise, in quiet words", "I cannot promise that every day will be easy, but I can promise to listen when words are difficult, to respect your heart, and to never treat your love like something ordinary. I want to build something real with you—slowly, sincerely, and with care.\n\nWhatever tomorrow brings, I want my actions to keep saying what my words mean."],
-  three: ["On ordinary days, too", "I hope you know that you don't have to do anything extraordinary to be loved by me. You can be quiet, tired, messy, silly, or simply yourself. I want to celebrate your brightest days and sit beside you through the quieter ones.\n\nIf love is made of little things, then I hope I get to give you a million of them."]
+  one: {
+    title: "To the girl who feels like home",
+    body: "Ayesha, somewhere between ordinary conversations and little moments, you became my favourite part of every day. You feel like a place my heart can rest. I hope you always know how deeply you are cherished."
+  },
+  two: {
+    title: "A promise, in quiet words",
+    body: "I cannot promise that every day will be perfect. But I can promise honesty, effort, patience, and a heart that keeps choosing you. I want to grow beside you, not just dream beside you."
+  },
+  three: {
+    title: "On ordinary days, too",
+    body: "I don't need every moment to be extraordinary. A simple hello, a random laugh, a quiet evening, or hearing about your day — even the smallest things feel special when they include you."
+  }
 };
-document.querySelectorAll("[data-letter]").forEach(btn => btn.addEventListener("click", () => {
-  const [title, body] = letters[btn.dataset.letter];
-  document.getElementById("letterTitle").textContent = title;
-  document.getElementById("letterBody").textContent = body;
-  document.getElementById("letterModal").classList.remove("hidden");
-}));
-document.getElementById("closeLetter").addEventListener("click", () => document.getElementById("letterModal").classList.add("hidden"));
-document.getElementById("letterModal").addEventListener("click", e => { if (e.target.id === "letterModal") e.currentTarget.classList.add("hidden"); });
-document.getElementById("closeLightbox").addEventListener("click", () => document.getElementById("lightbox").classList.add("hidden"));
-document.getElementById("lightbox").addEventListener("click", e => { if (e.target.id === "lightbox") e.currentTarget.classList.add("hidden"); });
-document.getElementById("logout").addEventListener("click", async () => {
-  await fetch("/api/logout", {method:"POST"});
-  app.classList.add("hidden");
-  loginScreen.classList.remove("hidden");
-  goPage("home");
+
+let photos = [];
+let isAdmin = false;
+
+function showPage(name) {
+  if (!pages.includes(name)) return;
+
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.toggle("active-page", page.id === name);
+  });
+
+  document.querySelectorAll(".nav-link").forEach(link => {
+    link.classList.toggle("active", link.dataset.page === name);
+  });
+
+  $("nav").classList.remove("nav-open");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  if (name === "memories") loadPhotos();
+  if (name === "admin" && isAdmin) loadAdminPhotos();
+}
+
+function showApp() {
+  $("loginScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  showPage("home");
+}
+
+async function api(url, options = {}) {
+  const response = await fetch(url, {
+    credentials: "same-origin",
+    ...options,
+    headers: {
+      ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+      ...options.headers
+    }
+  });
+
+  let data = {};
+  try {
+    data = await response.json();
+  } catch (_) {}
+
+  if (!response.ok) {
+    throw new Error(data.error || "Something went wrong.");
+  }
+
+  return data;
+}
+
+async function loadPhotos() {
+  const grid = $("photoGrid");
+  grid.innerHTML = '<p class="empty-gallery">Loading our memories… ♡</p>';
+
+  try {
+    photos = await api("/api/photos");
+
+    if (!photos.length) {
+      grid.innerHTML = `
+        <div class="empty-gallery">
+          <span>♡</span>
+          <h3>Our story starts here</h3>
+          <p>Upload your favourite moments through the Admin Panel.</p>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = photos.map(photo => `
+      <button class="photo-item" type="button" data-photo="${escapeAttr(photo.id)}">
+        <img src="${escapeAttr(photo.url)}" alt="A memory" loading="lazy">
+        <span>♡</span>
+      </button>
+    `).join("");
+
+  } catch (error) {
+    grid.innerHTML = `<p class="empty-gallery">${escapeHTML(error.message)}</p>`;
+  }
+}
+
+async function loadAdminPhotos() {
+  const grid = $("adminPhotoGrid");
+  grid.innerHTML = '<p>Loading photos…</p>';
+
+  try {
+    photos = await api("/api/photos");
+
+    if (!photos.length) {
+      grid.innerHTML = "<p>No photos uploaded yet.</p>";
+      return;
+    }
+
+    grid.innerHTML = photos.map(photo => `
+      <div class="admin-photo">
+        <img src="${escapeAttr(photo.url)}" alt="Private memory" loading="lazy">
+        <button type="button" class="delete-photo" data-delete="${escapeAttr(photo.id)}">
+          Delete photo
+        </button>
+      </div>
+    `).join("");
+
+  } catch (error) {
+    grid.innerHTML = `<p>${escapeHTML(error.message)}</p>`;
+  }
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function escapeAttr(value) {
+  return escapeHTML(value);
+}
+
+function openLightbox(url) {
+  $("lightboxImage").src = url;
+  $("lightbox").classList.remove("hidden");
+}
+
+function closeLightbox() {
+  $("lightbox").classList.add("hidden");
+  $("lightboxImage").src = "";
+}
+
+// WEBSITE LOGIN
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  $("loginError").textContent = "";
+
+  try {
+    await api("/api/login", {
+      method: "POST",
+      body: JSON.stringify({
+        password: $("password").value
+      })
+    });
+
+    $("password").value = "";
+    showApp();
+
+  } catch (error) {
+    $("loginError").textContent = error.message;
+  }
 });
-checkSession();
+
+// PASSWORD VISIBILITY
+$("togglePassword").addEventListener("click", () => {
+  const input = $("password");
+  input.type = input.type === "password" ? "text" : "password";
+});
+
+// NAVIGATION
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.page));
+});
+
+document.querySelectorAll("[data-go]").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.go));
+});
+
+$("menuToggle").addEventListener("click", () => {
+  $("nav").classList.toggle("nav-open");
+});
+
+// LETTERS
+document.querySelectorAll("[data-letter]").forEach(button => {
+  button.addEventListener("click", () => {
+    const letter = letters[button.dataset.letter];
+    if (!letter) return;
+
+    $("letterTitle").textContent = letter.title;
+    $("letterBody").textContent = letter.body;
+    $("letterModal").classList.remove("hidden");
+  });
+});
+
+$("closeLetter").addEventListener("click", () => {
+  $("letterModal").classList.add("hidden");
+});
+
+// GALLERY LIGHTBOX
+$("photoGrid").addEventListener("click", event => {
+  const item = event.target.closest("[data-photo]");
+  if (!item) return;
+
+  const photo = photos.find(p => p.id === item.dataset.photo);
+  if (photo) openLightbox(photo.url);
+});
+
+$("closeLightbox").addEventListener("click", closeLightbox);
+
+$("lightbox").addEventListener("click", event => {
+  if (event.target === $("lightbox")) closeLightbox();
+});
+
+// ADMIN PANEL
+$("adminOpen").addEventListener("click", () => {
+  showPage("admin");
+  $("adminLoginError").textContent = "";
+  $("adminPassword").value = "";
+  $("adminLoginBox").classList.toggle("hidden", isAdmin);
+  $("adminDashboard").classList.toggle("hidden", !isAdmin);
+});
+
+// ADMIN LOGIN
+$("adminLoginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  $("adminLoginError").textContent = "";
+
+  try {
+    await api("/api/admin/login", {
+      method: "POST",
+      body: JSON.stringify({
+        password: $("adminPassword").value
+      })
+    });
+
+    $("adminPassword").value = "";
+    isAdmin = true;
+
+    $("adminLoginBox").classList.add("hidden");
+    $("adminDashboard").classList.remove("hidden");
+
+    await loadAdminPhotos();
+
+  } catch (error) {
+    $("adminLoginError").textContent = error.message;
+  }
+});
+
+// UPLOAD PHOTOS
+$("uploadForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const files = $("photoFiles").files;
+  const status = $("uploadStatus");
+
+  if (!files.length) {
+    status.textContent = "Please select photos first.";
+    return;
+  }
+
+  if (files.length > 10) {
+    status.textContent = "Maximum 10 photos per upload.";
+    return;
+  }
+
+  for (const file of files) {
+    if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+      status.textContent = "Only JPG, PNG, WEBP, and GIF are allowed.";
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      status.textContent = "Each photo must be 10 MB or smaller.";
+      return;
+    }
+  }
+
+  const formData = new FormData();
+
+  for (const file of files) {
+    formData.append("photos", file);
+  }
+
+  const uploadButton = $("uploadForm").querySelector("button[type=submit]");
+  uploadButton.disabled = true;
+  status.textContent = "Uploading your memories… ♡";
+
+  try {
+    const result = await api("/api/admin/upload", {
+      method: "POST",
+      body: formData
+    });
+
+    status.textContent = `${result.count} photo(s) uploaded successfully! ♡`;
+    $("uploadForm").reset();
+
+    await loadAdminPhotos();
+
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    uploadButton.disabled = false;
+  }
+});
+
+// DELETE PHOTO
+$("adminPhotoGrid").addEventListener("click", async event => {
+  const button = event.target.closest("[data-delete]");
+  if (!button) return;
+
+  const id = button.dataset.delete;
+
+  if (!confirm("Are you sure you want to delete this photo?")) return;
+
+  button.disabled = true;
+
+  try {
+    await api("/api/admin/photos", {
+      method: "DELETE",
+      body: JSON.stringify({ id })
+    });
+
+    await loadAdminPhotos();
+
+  } catch (error) {
+    alert(error.message);
+    button.disabled = false;
+  }
+});
+
+// REFRESH
+$("refreshPhotos").addEventListener("click", loadAdminPhotos);
+
+// ADMIN LOGOUT
+$("adminLogout").addEventListener("click", async () => {
+  try {
+    await api("/api/admin/logout", { method: "POST" });
+    isAdmin = false;
+
+    $("adminDashboard").classList.add("hidden");
+    $("adminLoginBox").classList.remove("hidden");
+
+    showPage("memories");
+
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+// WEBSITE LOGOUT
+$("logout").addEventListener("click", async () => {
+  try {
+    await api("/api/logout", { method: "POST" });
+  } catch (_) {}
+
+  isAdmin = false;
+  $("app").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  showPage("home");
+});
+
+// INITIAL SESSION CHECK
+(async function initialize() {
+  try {
+    const status = await api("/api/session");
+
+    if (status.authenticated) {
+      isAdmin = status.isAdmin;
+      showApp();
+
+      if (isAdmin) {
+        $("adminLoginBox").classList.add("hidden");
+        $("adminDashboard").classList.remove("hidden");
+      }
+    }
+  } catch (_) {
+    // Remain on password screen.
+  }
+})();
