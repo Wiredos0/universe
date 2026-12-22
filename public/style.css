@@ -178,7 +178,7 @@ input:focus {
   height: 76px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   padding: 0 7%;
   border-bottom: 1px solid var(--border);
   background: rgba(22,15,36,.82);
@@ -196,20 +196,6 @@ input:focus {
 }
 
 .brand span { color: var(--pink); }
-
-nav { display: flex; gap: 27px; }
-
-.nav-link {
-  background: none;
-  border: 0;
-  color: var(--muted);
-  font-size: 12px;
-  padding: 10px 0;
-}
-
-.nav-link:hover, .nav-link.active { color: var(--pink); }
-
-.menu-toggle { display: none; }
 
 .page {
   display: none;
@@ -566,27 +552,6 @@ footer button {
 
 @media(max-width:700px) {
   .topbar { padding: 0 5%; height: 65px; }
-  .menu-toggle {
-    display: block;
-    background: none;
-    border: 0;
-    color: var(--pink);
-    font-size: 23px;
-  }
-  nav {
-    display: none;
-    position: absolute;
-    top: 65px;
-    left: 0;
-    right: 0;
-    background: #21172f;
-    padding: 20px;
-    flex-direction: column;
-    gap: 10px;
-    border-bottom: 1px solid var(--border);
-  }
-  nav.nav-open { display: flex; }
-  .nav-link { text-align: left; padding: 12px; }
   .hero { min-height: 560px; }
   .hero h2 { font-size: 66px; }
   .hero-kicker { font-size: 8px; letter-spacing: 2px; }
@@ -599,8 +564,7 @@ footer button {
 }
 
 /* =========================================
-   AYESHA'S LITTLE UNIVERSE
-   DREAMY FALLING ROSE PETALS
+   DREAMY FALLING ROSE PETALS - MEMORIES
 ========================================= */
 
 #memories.active-page {
@@ -608,80 +572,216 @@ footer button {
   isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(
-      ellipse at 15% 15%,
-      rgba(255, 220, 231, 0.24),
-      transparent 48%
-    ),
-    radial-gradient(
-      ellipse at 85% 75%,
-      rgba(245, 221, 207, 0.22),
-      transparent 50%
-    );
+    radial-gradient(ellipse at 15% 15%, rgba(255,220,231,.24), transparent 48%),
+    radial-gradient(ellipse at 85% 75%, rgba(245,221,207,.22), transparent 50%);
 }
 
-/* Keep gallery content above decoration */
 #memories.active-page > * {
   position: relative;
   z-index: 1;
 }
 
-/* Falling petals */
 #memories.active-page::before {
   content: "";
   position: absolute;
   inset: -300px 0 -300px;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.62;
-
+  opacity: .62;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='320' viewBox='0 0 240 320'%3E%3Cg fill='%23e9a8ba'%3E%3Cpath opacity='.7' d='M35 25 C12 5 14 -5 35 2 C56 10 57 27 35 25Z'/%3E%3Cpath opacity='.48' d='M155 90 C132 67 137 53 158 67 C178 81 177 98 155 90Z'/%3E%3Cpath opacity='.6' d='M85 180 C62 158 68 145 89 158 C108 171 106 187 85 180Z'/%3E%3Cpath opacity='.5' d='M205 250 C181 230 186 214 207 228 C227 242 226 259 205 250Z'/%3E%3Cpath opacity='.55' d='M28 285 C8 266 12 252 31 264 C49 277 48 292 28 285Z'/%3E%3C/g%3E%3Cg fill='%23f4c8d3'%3E%3Cpath opacity='.7' d='M110 45 C98 27 103 18 116 29 C129 40 124 51 110 45Z'/%3E%3Cpath opacity='.55' d='M190 160 C177 142 182 133 195 144 C208 155 203 166 190 160Z'/%3E%3C/g%3E%3C/svg%3E");
-
   background-repeat: repeat;
   animation: ayesha-petals-fall 26s linear infinite;
 }
 
-/* A second, softer layer */
 #memories.active-page::after {
   content: "";
   position: absolute;
   inset: -320px 0 -320px;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.34;
-
+  opacity: .34;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='310' height='360' viewBox='0 0 310 360'%3E%3Cg fill='%23f2b9c8'%3E%3Cpath opacity='.8' d='M65 50 C40 25 48 12 69 30 C89 47 86 64 65 50Z'/%3E%3Cpath opacity='.6' d='M245 125 C224 101 232 88 251 106 C269 124 266 139 245 125Z'/%3E%3Cpath opacity='.7' d='M120 240 C98 218 105 205 125 221 C145 238 141 253 120 240Z'/%3E%3C/g%3E%3Cg fill='%23fff0f3'%3E%3Ccircle cx='170' cy='65' r='2'/%3E%3Ccircle cx='45' cy='180' r='2'/%3E%3Ccircle cx='280' cy='285' r='2'/%3E%3Ccircle cx='185' cy='320' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
-
   background-repeat: repeat;
   animation: ayesha-petals-drift 38s linear infinite;
 }
 
-/* Gentle falling movement */
 @keyframes ayesha-petals-fall {
-  from {
-    background-position: 0 -320px;
-  }
-
-  to {
-    background-position: 90px 320px;
-  }
+  from { background-position: 0 -320px; }
+  to { background-position: 90px 320px; }
 }
 
-/* Slower dreamy movement */
 @keyframes ayesha-petals-drift {
-  from {
-    background-position: 80px -360px;
+  from { background-position: 80px -360px; }
+  to { background-position: -70px 360px; }
+}
+
+/* =========================================
+   FLOATING DREAMY BOTTOM NAVIGATION
+========================================= */
+
+#app {
+  padding-bottom: 112px;
+}
+
+.topbar {
+  justify-content: center;
+}
+
+.floating-nav {
+  position: fixed;
+  z-index: 100;
+  left: 50%;
+  bottom: max(17px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 28px));
+  min-height: 76px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255,222,235,.25);
+  border-radius: 27px;
+  background: rgba(38,25,48,.84);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  box-shadow:
+    0 12px 38px rgba(10,5,18,.32),
+    0 0 28px rgba(239,155,190,.12),
+    inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+.floating-nav .nav-link {
+  position: relative;
+  min-width: 0;
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 19px;
+  background: transparent;
+  color: rgba(255,235,244,.68);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color .28s ease,
+    background .28s ease,
+    transform .28s ease,
+    box-shadow .28s ease;
+}
+
+.floating-nav .nav-icon {
+  display: block;
+  font-family: "DM Sans", sans-serif;
+  font-size: 21px;
+  line-height: 1.1;
+  transform-origin: center;
+  transition: transform .3s cubic-bezier(.2,.8,.2,1), filter .3s ease;
+}
+
+.floating-nav .nav-label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "DM Sans", sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .15px;
+  line-height: 1.2;
+  transition: color .25s ease, letter-spacing .25s ease;
+}
+
+.floating-nav .nav-link:hover {
+  color: #fff0f6;
+  background: rgba(255,220,235,.08);
+}
+
+.floating-nav .nav-link.active {
+  color: #fff3f8;
+  background: linear-gradient(145deg, rgba(255,205,225,.19), rgba(227,139,177,.10));
+  box-shadow:
+    0 0 19px rgba(239,145,185,.17),
+    inset 0 1px 0 rgba(255,255,255,.10);
+}
+
+.floating-nav .nav-link.active .nav-icon {
+  transform: translateY(-3px) scale(1.16);
+  filter: drop-shadow(0 0 7px rgba(255,174,211,.8));
+  animation: nav-heartbeat 2.4s ease-in-out infinite;
+}
+
+.floating-nav .nav-link.active .nav-label {
+  color: #ffd9e8;
+  letter-spacing: .35px;
+}
+
+.floating-nav .nav-link.active::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 13px;
+  height: 3px;
+  border-radius: 99px;
+  background: #f3a9c6;
+  box-shadow: 0 0 10px rgba(255,166,204,.85);
+  transform: translateX(-50%);
+}
+
+@keyframes nav-heartbeat {
+  0%, 100% { transform: translateY(-3px) scale(1.12); }
+  50% { transform: translateY(-5px) scale(1.22); }
+}
+
+@media (max-width: 520px) {
+  #app { padding-bottom: 108px; }
+
+  .floating-nav {
+    width: calc(100% - 22px);
+    min-height: 72px;
+    bottom: max(11px, env(safe-area-inset-bottom));
+    padding: 7px 6px;
+    border-radius: 24px;
+    gap: 1px;
   }
 
-  to {
-    background-position: -70px 360px;
+  .floating-nav .nav-link {
+    min-height: 56px;
+    border-radius: 17px;
+  }
+
+  .floating-nav .nav-icon { font-size: 20px; }
+  .floating-nav .nav-label { font-size: 8px; }
+}
+
+@media (min-width: 900px) {
+  .floating-nav {
+    width: 540px;
+    bottom: 22px;
   }
 }
 
-/* Respect reduced motion preferences */
+.page {
+  animation: universe-page-arrive .48s cubic-bezier(.2,.7,.2,1);
+}
+
+@keyframes universe-page-arrive {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #memories.active-page::before,
-  #memories.active-page::after {
-    animation: none;
+  #memories.active-page::after,
+  .floating-nav *,
+  .page {
+    animation: none !important;
+    transition: none !important;
   }
 }
