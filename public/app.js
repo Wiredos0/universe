@@ -1,3 +1,4 @@
+
 const $ = (id) => document.getElementById(id);
 
 const pages = [
@@ -262,11 +263,12 @@ function showPage(name) {
     page.classList.toggle("active-page", page.id === name);
   });
 
-  document.querySelectorAll(".nav-link").forEach(link => {
-    link.classList.toggle("active", link.dataset.page === name);
+  document.querySelectorAll(".floating-nav .nav-link").forEach(link => {
+    const active = link.dataset.page === name;
+    link.classList.toggle("active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   });
-
-  $("nav").classList.remove("nav-open");
 
   window.scrollTo({
     top: 0,
@@ -349,7 +351,6 @@ async function loadPhotos() {
 
     const shuffled = [...photos];
 
-    // RANDOM PHOTO ORDER
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
@@ -508,10 +509,6 @@ document.querySelectorAll("[data-go]").forEach(button => {
   button.addEventListener("click", () => {
     showPage(button.dataset.go);
   });
-});
-
-$("menuToggle").addEventListener("click", () => {
-  $("nav").classList.toggle("nav-open");
 });
 
 // --------------------------------------------------
