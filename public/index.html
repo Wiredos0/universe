@@ -38,14 +38,6 @@
   <div id="app" class="hidden">
     <header class="topbar">
       <a class="brand" href="#" data-page="home"><span>♡</span> Ayesha's Universe</a>
-      <button id="menuToggle" class="menu-toggle" aria-label="Open menu">☰</button>
-      <nav id="nav">
-        <button data-page="home" class="nav-link active">Home</button>
-        <button data-page="memories" class="nav-link">Memories</button>
-        <button data-page="garden" class="nav-link">Garden</button>
-        <button data-page="letters" class="nav-link">Letters</button>
-        <button data-page="forever" class="nav-link">Forever</button>
-      </nav>
     </header>
 
     <section id="home" class="page active-page">
@@ -172,6 +164,30 @@
       <button id="adminOpen" type="button">Admin</button>
       <button id="logout" type="button">Lock our universe ↗</button>
     </footer>
+
+    <!-- ALWAYS-VISIBLE FLOATING PAGE NAVIGATION -->
+    <nav class="floating-nav" aria-label="Universe pages">
+      <button type="button" class="nav-link active" data-page="home" aria-label="Home" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">🏡</span>
+        <span class="nav-label">Home</span>
+      </button>
+      <button type="button" class="nav-link" data-page="memories" aria-label="Memories">
+        <span class="nav-icon" aria-hidden="true">🌷</span>
+        <span class="nav-label">Memories</span>
+      </button>
+      <button type="button" class="nav-link" data-page="garden" aria-label="Garden">
+        <span class="nav-icon" aria-hidden="true">🦋</span>
+        <span class="nav-label">Garden</span>
+      </button>
+      <button type="button" class="nav-link" data-page="letters" aria-label="Letters">
+        <span class="nav-icon" aria-hidden="true">💌</span>
+        <span class="nav-label">Letters</span>
+      </button>
+      <button type="button" class="nav-link" data-page="forever" aria-label="Forever">
+        <span class="nav-icon" aria-hidden="true">♡</span>
+        <span class="nav-label">Forever</span>
+      </button>
+    </nav>
   </div>
 
   <div id="lightbox" class="lightbox hidden">
