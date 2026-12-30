@@ -214,3 +214,25 @@ footer button { border: 0; background: none; color: var(--pink); font-size: 11px
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ===== LUXE ADDITIONS ===== */
+.script, .signature em.script { font-family: "Great Vibes", cursive; font-weight: 400; color: var(--gold); }
+.eyebrow, .hero-kicker { text-transform: none; letter-spacing: 1px; font-family: var(--serif); font-style: italic; font-size: 16px; }
+.veil { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle, #3b214d, #120a22 70%); pointer-events: none; animation: veil-out 3.2s ease forwards; }
+.veil .script { font-size: clamp(76px, 22vw, 140px); text-shadow: var(--glow); }
+.veil small { color: var(--muted); font-family: var(--serif); font-size: 19px; }
+.login-card, .modal-card { border-color: rgba(236,211,167,.55); outline: 1px solid rgba(236,211,167,.22); outline-offset: -10px; }
+.monogram { font-family: var(--serif); font-size: 34px; color: var(--gold); margin-bottom: 18px; }
+.monogram i { color: var(--pink); font-style: normal; font-size: 22px; margin: 0 8px; }
+.countdown { text-align: center; padding: 20px 20px 70px; color: var(--muted); font-family: var(--serif); font-size: 21px; }
+.countdown strong { display: block; font-size: 100px; line-height: 1.1; font-weight: 500; color: var(--gold); text-shadow: var(--glow); }
+.reasons { width: min(560px, 88%); margin: 0 auto 70px; text-align: center; }
+.reasons h3 { font-size: 36px; margin-bottom: 22px; }
+.reasons details { border-bottom: 1px solid rgba(236,211,167,.3); text-align: left; }
+.reasons summary { cursor: pointer; padding: 18px 4px; font-family: var(--serif); font-size: 23px; }
+.reasons summary::marker { color: var(--pink); }
+.reasons p { color: var(--muted); font-size: 14px; line-height: 1.8; padding: 0 4px 20px; }
+.signature em.script { font-size: 36px; }
+.forever-sign.script { font-size: 40px; }
+@keyframes veil-out { 0%, 65% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .veil { display: none; } }
