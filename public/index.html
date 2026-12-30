@@ -1,25 +1,24 @@
-
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#160f24">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1030">
   <title>Ayesha's Little Universe ♡</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css?v=3">
 </head>
 <body>
+  <div class="veil" aria-hidden="true"><span class="script">Ayesha</span><small>this universe is yours</small></div>
   <div class="ambient ambient-one"></div>
   <div class="ambient ambient-two"></div>
 
   <main id="loginScreen" class="login-screen">
     <div class="login-card">
-      <div class="tiny-star">✧ &nbsp; a little place made with love &nbsp; ✧</div>
-      <div class="big-heart">♡</div>
-      <p class="eyebrow">A PRIVATE UNIVERSE</p>
+      <div class="monogram">S <i>♡</i> A</div>
+      <p class="eyebrow">A private universe</p>
       <h1>For my<br><em>beautiful Ayesha</em></h1>
       <p class="login-copy">Some memories are too precious for the whole world.<br>This little universe is just for us.</p>
       <form id="loginForm">
@@ -31,7 +30,7 @@
         <button class="primary" type="submit">Open our universe <span>↗</span></button>
         <p id="loginError" class="error" aria-live="polite"></p>
       </form>
-      <div class="login-foot">S + A &nbsp; · &nbsp; made of little forever moments</div>
+      <div class="login-foot">made of little forever moments</div>
     </div>
   </main>
 
@@ -42,7 +41,7 @@
 
     <section id="home" class="page active-page">
       <div class="hero">
-        <div class="hero-kicker"><span class="spark">✦</span> A WORLD THAT FEELS LIKE YOU <span class="spark">✦</span></div>
+        <div class="hero-kicker"><span class="spark">✦</span> A world that feels like you <span class="spark">✦</span></div>
         <h2>In every universe,<br><em>I'd find you.</em></h2>
         <p class="hero-sub">A tiny collection of moments, feelings, and all the reasons<br class="desktop"> my heart keeps choosing you.</p>
         <button class="outline-btn" data-go="memories">Wander through our memories <span>↓</span></button>
@@ -50,16 +49,29 @@
         <div class="orbit orbit-b">✧</div>
         <div class="orbit orbit-c">✦</div>
       </div>
-      <div class="home-note"><span>01 / OUR LITTLE WORLD</span><p>Not every beautiful thing needs an audience.<br>Some things are beautiful because they're ours.</p></div>
+
+      <div class="countdown">
+        <p>Until our next 15th of August</p>
+        <strong id="daysLeft">♡</strong>
+        <span id="daysLabel"></span>
+      </div>
+
+      <div class="reasons">
+        <h3>Little reasons, <span class="script">for you</span></h3>
+        <details><summary>When you smile</summary><p>The whole day feels lighter, even a difficult one.</p></details>
+        <details><summary>When you talk</summary><p>I could listen to the smallest story for hours.</p></details>
+        <details><summary>When you are simply you</summary><p>That is the version I love the most.</p></details>
+      </div>
+
+      <div class="home-note"><span>OUR LITTLE WORLD</span><p>Not every beautiful thing needs an audience.<br>Some things are beautiful because they're ours.</p></div>
     </section>
 
     <section id="memories" class="page">
       <div class="section-head">
-        <p class="eyebrow">THE MOMENTS I KEEP</p>
+        <p class="eyebrow">The moments I keep</p>
         <h2>Our <em>memories</em></h2>
         <p>Every picture holds a feeling I never want to lose.</p>
       </div>
-
       <div id="photoGrid" class="photo-grid">
         <div class="empty-gallery">
           <span>♡</span>
@@ -67,13 +79,12 @@
           <p>Your favourite moments will live here.</p>
         </div>
       </div>
-
       <p class="privacy-note">✧ These photographs are delivered only after the secret password is accepted.</p>
     </section>
 
     <section id="garden" class="page">
       <div class="section-head">
-        <p class="eyebrow">A GARDEN THAT BLOOMS FOR YOU</p>
+        <p class="eyebrow">A garden that blooms for you</p>
         <h2>Little things, <em>like you</em></h2>
         <p>May your days always find a reason to blossom.</p>
       </div>
@@ -87,7 +98,7 @@
 
     <section id="letters" class="page">
       <div class="section-head">
-        <p class="eyebrow">WORDS FROM MY HEART</p>
+        <p class="eyebrow">Words from my heart</p>
         <h2>Letters to <em>Ayesha</em></h2>
         <p>Tap a letter. It's yours to keep.</p>
       </div>
@@ -99,33 +110,31 @@
       <div id="letterModal" class="modal hidden">
         <div class="modal-card">
           <button id="closeLetter" class="close" aria-label="Close">×</button>
-          <p class="eyebrow">A NOTE FROM SAHADAT</p>
+          <p class="eyebrow">A note from Sahadat</p>
           <h3 id="letterTitle"></h3>
           <p id="letterBody" class="letter-body"></p>
-          <div class="signature">Always choosing you,<br><em>Sahadat ♡</em></div>
+          <div class="signature">Always choosing you,<br><em class="script">Sahadat ♡</em></div>
         </div>
       </div>
     </section>
 
     <section id="forever" class="page">
       <div class="forever-wrap">
-        <p class="eyebrow">A DATE THAT MEANS THE WORLD</p>
+        <p class="eyebrow">A date that means the world</p>
         <div class="date-number">15 <span>·</span> 08</div>
         <h2>Where our little<br><em>forever began.</em></h2>
         <p class="forever-copy">No grand promise can predict every tomorrow.<br>But I can promise to keep choosing you,<br>with patience, honesty, and a heart that's here.</p>
         <div class="forever-stars">✦ &nbsp; ♡ &nbsp; ✧ &nbsp; ♡ &nbsp; ✦</div>
-        <p class="forever-sign">— Sahadat</p>
+        <p class="forever-sign script">— Sahadat</p>
       </div>
     </section>
 
-    <!-- PRIVATE ADMIN PANEL -->
     <section id="admin" class="page">
       <div class="section-head">
-        <p class="eyebrow">ONLY FOR THE OWNER</p>
+        <p class="eyebrow">Only for the owner</p>
         <h2>Universe <em>Control</em></h2>
         <p>Manage the memories you want to keep forever.</p>
       </div>
-
       <div class="admin-panel">
         <div id="adminLoginBox">
           <h3>Admin access</h3>
@@ -136,7 +145,6 @@
             <p id="adminLoginError" class="error" aria-live="polite"></p>
           </form>
         </div>
-
         <div id="adminDashboard" class="hidden">
           <h3>Manage memories ♡</h3>
           <p>Upload up to 10 photos at once. JPG, PNG, WEBP or GIF. Maximum 10 MB each.</p>
@@ -146,12 +154,10 @@
             <button class="primary" type="submit">Upload memories ↑</button>
             <p id="uploadStatus" aria-live="polite"></p>
           </form>
-
           <div class="admin-actions">
             <button id="refreshPhotos" class="outline-btn" type="button">Refresh gallery ↻</button>
             <button id="adminLogout" class="outline-btn" type="button">Lock Admin</button>
           </div>
-
           <h3 class="admin-gallery-title">Your uploaded photos</h3>
           <div id="adminPhotoGrid" class="photo-grid"></div>
         </div>
@@ -165,28 +171,12 @@
       <button id="logout" type="button">Lock our universe ↗</button>
     </footer>
 
-    <!-- ALWAYS-VISIBLE FLOATING PAGE NAVIGATION -->
     <nav class="floating-nav" aria-label="Universe pages">
-      <button type="button" class="nav-link active" data-page="home" aria-label="Home" aria-current="page">
-        <span class="nav-icon" aria-hidden="true">🏡</span>
-        <span class="nav-label">Home</span>
-      </button>
-      <button type="button" class="nav-link" data-page="memories" aria-label="Memories">
-        <span class="nav-icon" aria-hidden="true">🌷</span>
-        <span class="nav-label">Memories</span>
-      </button>
-      <button type="button" class="nav-link" data-page="garden" aria-label="Garden">
-        <span class="nav-icon" aria-hidden="true">🦋</span>
-        <span class="nav-label">Garden</span>
-      </button>
-      <button type="button" class="nav-link" data-page="letters" aria-label="Letters">
-        <span class="nav-icon" aria-hidden="true">💌</span>
-        <span class="nav-label">Letters</span>
-      </button>
-      <button type="button" class="nav-link" data-page="forever" aria-label="Forever">
-        <span class="nav-icon" aria-hidden="true">♡</span>
-        <span class="nav-label">Forever</span>
-      </button>
+      <button type="button" class="nav-link active" data-page="home" aria-label="Home" aria-current="page"><span class="nav-icon" aria-hidden="true">🏡</span><span class="nav-label">Home</span></button>
+      <button type="button" class="nav-link" data-page="memories" aria-label="Memories"><span class="nav-icon" aria-hidden="true">🌷</span><span class="nav-label">Memories</span></button>
+      <button type="button" class="nav-link" data-page="garden" aria-label="Garden"><span class="nav-icon" aria-hidden="true">🦋</span><span class="nav-label">Garden</span></button>
+      <button type="button" class="nav-link" data-page="letters" aria-label="Letters"><span class="nav-icon" aria-hidden="true">💌</span><span class="nav-label">Letters</span></button>
+      <button type="button" class="nav-link" data-page="forever" aria-label="Forever"><span class="nav-icon" aria-hidden="true">♡</span><span class="nav-label">Forever</span></button>
     </nav>
   </div>
 
@@ -196,5 +186,17 @@
   </div>
 
   <script src="/app.js"></script>
+  <script>
+    (() => {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let next = new Date(now.getFullYear(), 7, 15);
+      if (next < today) next = new Date(now.getFullYear() + 1, 7, 15);
+      const days = Math.round((next - today) / 86400000);
+      document.getElementById('daysLeft').textContent = days || '♡';
+      document.getElementById('daysLabel').textContent =
+        days ? (days === 1 ? 'day to go' : 'days to go') : 'Today is our day';
+    })();
+  </script>
 </body>
 </html>
