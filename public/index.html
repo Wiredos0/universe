@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=4">
+  <link rel="stylesheet" href="/style.css?v=6">
 </head>
 <body>
   <div class="veil" aria-hidden="true"><span class="script">Ayesha</span><small>this universe is yours</small></div>
@@ -37,6 +37,11 @@
   <div id="app" class="hidden">
     <header class="topbar">
       <a class="brand" href="#" data-page="home"><span>♡</span> Ayesha's Universe</a>
+      <div class="moods" id="moodToggle" role="radiogroup" aria-label="Choose a mood">
+        <button type="button" role="radio" data-mood="night" aria-label="Moonlight"></button>
+        <button type="button" role="radio" data-mood="rose" aria-label="Rose"></button>
+        <button type="button" role="radio" data-mood="wine" aria-label="Velvet wine"></button>
+      </div>
     </header>
 
     <section id="home" class="page active-page">
@@ -48,6 +53,17 @@
         <div class="orbit orbit-a">♡</div>
         <div class="orbit orbit-b">✧</div>
         <div class="orbit orbit-c">✦</div>
+      </div>
+
+      <div class="stats">
+        <h3>Our universe <span class="script">in numbers</span></h3>
+        <div class="stat-grid">
+          <div class="stat"><strong id="statPhotos">0</strong><span>Memories kept</span></div>
+          <div class="stat"><strong id="statLetters">0</strong><span>Letters for you</span></div>
+          <div class="stat"><strong id="statWhen">0</strong><span>Open when notes</span></div>
+          <div class="stat"><strong id="statReasons">0</strong><span>Little reasons</span></div>
+        </div>
+        <div class="journey"><p>Our year, moving toward 15 August</p><div class="bar"><i id="yearBar"></i></div><span id="yearText"></span></div>
       </div>
 
       <div class="countdown">
@@ -215,6 +231,67 @@
       document.body.appendChild(heart);
       setTimeout(() => heart.remove(), 900);
     });
+  </script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const toggle = document.getElementById('moodToggle');
+      const stops = [...toggle.querySelectorAll('[data-mood]')];
+      const moods = stops.map((s) => s.dataset.mood);
+
+      function setMood(mood, save) {
+        if (!moods.includes(mood)) mood = moods[0];
+        root.dataset.mood = mood;
+        stops.forEach((s) => {
+          const on = s.dataset.mood === mood;
+          s.setAttribute('aria-checked', String(on));
+          s.tabIndex = on ? 0 : -1;
+        });
+        if (save) { try { localStorage.setItem('mood', mood); } catch {} }
+      }
+
+      stops.forEach((s) => s.addEventListener('click', () => setMood(s.dataset.mood, true)));
+
+      toggle.addEventListener('keydown', (e) => {
+        const i = moods.indexOf(root.dataset.mood);
+        let next = {
+          ArrowRight: i + 1, ArrowDown: i + 1,
+          ArrowLeft: i - 1, ArrowUp: i - 1,
+          Home: 0, End: moods.length - 1,
+        }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        next = (next + moods.length) % moods.length;
+        setMood(moods[next], true);
+        stops[next].focus();
+      });
+
+      let saved;
+      try { saved = localStorage.getItem('mood'); } catch {}
+      setMood(saved, false);
+    })();
+  </script>
+  <script>
+    (() => {
+      const count = (s) => document.querySelectorAll(s).length;
+      const set = (id, v) => { document.getElementById(id).textContent = v; };
+      const update = () => {
+        set('statPhotos', count('#photoGrid .photo-item'));
+        set('statLetters', count('.letter-card'));
+        set('statWhen', count('.openwhen details'));
+        set('statReasons', count('.reasons:not(.openwhen) details'));
+      };
+      update();
+      new MutationObserver(update).observe(document.getElementById('photoGrid'), { childList: true });
+
+      const now = new Date();
+      let next = new Date(now.getFullYear(), 7, 15);
+      if (next <= now) next = new Date(now.getFullYear() + 1, 7, 15);
+      const last = new Date(next.getFullYear() - 1, 7, 15);
+      const pct = Math.round(((now - last) / (next - last)) * 100);
+      document.getElementById('yearBar').style.width = pct + '%';
+      set('yearText', pct + '% of the way');
+    })();
   </script>
 </body>
 </html>
