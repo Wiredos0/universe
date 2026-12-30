@@ -249,3 +249,27 @@ footer button { border: 0; background: none; color: var(--pink); font-size: 11px
 .tap-heart { position: fixed; z-index: 300; pointer-events: none; font-style: normal; color: var(--pink); text-shadow: 0 0 12px #f48fbd; animation: tap-rise .9s ease-out forwards; }
 @keyframes tap-rise { from { opacity: 1; transform: translate(-50%,-50%) scale(.8); } to { opacity: 0; transform: translate(-50%,-190%) scale(1.8); } }
 @media (prefers-reduced-motion: reduce) { .tap-heart { display: none; } }
+
+/* ===== MOOD SWITCH ===== */
+:root[data-mood="rose"] { --bg: #3a1830; --panel: #4d2341; --pink: #ffc2d6; --gold: #ffe0bd; }
+:root[data-mood="wine"] { --bg: #240a12; --panel: #3a121f; --pink: #eaa0ae; --gold: #e6c58f; }
+body { transition: background-color .6s; }
+.topbar { justify-content: space-between; }
+.moods { display: flex; gap: 6px; padding: 5px; border: 1px solid rgba(236,211,167,.45); border-radius: 99px; }
+.moods button { width: 20px; height: 20px; border: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #b7a4ee, #2b1a55); transition: .25s; }
+.moods button[data-mood="rose"] { background: radial-gradient(circle at 35% 30%, #ffd9e6, #b34a78); }
+.moods button[data-mood="wine"] { background: radial-gradient(circle at 35% 30%, #d9667a, #4a0c1c); }
+.moods button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--gold), 0 0 14px var(--pink); transform: scale(1.08); }
+
+/* ===== UNIVERSE IN NUMBERS ===== */
+.stats { width: min(760px, 90%); margin: 0 auto 60px; text-align: center; }
+.stats h3 { font-size: 36px; margin-bottom: 24px; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.stat { padding: 24px 8px; border: 1px solid rgba(236,211,167,.35); border-radius: 99px 99px 18px 18px; background: linear-gradient(170deg, rgba(255,220,235,.12), rgba(255,220,235,.02)); }
+.stat strong { display: block; font-family: var(--serif); font-size: 46px; font-weight: 500; color: var(--gold); }
+.stat span { font-size: 11px; color: var(--muted); }
+.journey { margin-top: 30px; font-family: var(--serif); font-size: 19px; color: var(--muted); }
+.bar { height: 8px; margin: 14px 0 8px; border-radius: 99px; background: rgba(255,255,255,.1); }
+.bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #f4b6d0, #ecd3a7); box-shadow: var(--glow); transition: width 1.4s ease; }
+.journey span { font-size: 16px; color: var(--gold); }
+@media (max-width: 600px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
